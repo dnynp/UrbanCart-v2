@@ -1,0 +1,18 @@
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:20}
+
+app:
+  seed:
+    catalog: ${SEED_CATALOG:false}
+  password-reset:
+    expose-token: false
+
+server:
+  shutdown: graceful
+
+logging:
+  level:
+    root: INFO
+    com.urbancart: INFO

@@ -1,0 +1,41 @@
+# Dependencies and build output
+node_modules/
+frontend/node_modules/
+backend/target/
+frontend/dist/
+dist/
+
+# Logs
+*.log
+logs/
+backend/logs/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+!frontend/.env.example
+!backend/.env.example
+
+# Test and tooling output
+frontend/playwright-report/
+frontend/test-results/
+playwright-report/
+test-results/
+coverage/
+.nyc_output/
+*.tsbuildinfo
+
+# IDE / OS / local agent config
+.idea/
+.vscode/
+.opencode/
+*.iml
+.DS_Store
+Thumbs.db
+*.pid
+
+# Local databases and uploads
+*.db
+*.sqlite
+uploads/

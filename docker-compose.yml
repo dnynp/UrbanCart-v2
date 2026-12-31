@@ -1,0 +1,54 @@
+# UrbanCart - full stack (PostgreSQL + Spring Boot API)
+#
+# Copy backend/.env.example to .env, fill in the secrets, then:
+#   docker compose up --build
+#
+# The storefront is a separate Vite app in frontend/. Run it with
+# VITE_API_BASE_URL=/api/v1; the Vite dev server proxies /api to this API.
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-urbancart}
+      POSTGRES_USER: ${POSTGRES_USER:-urbancart}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - urbancart-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-urbancart} -d ${POSTGRES_DB:-urbancart}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-urbancart}
+      DB_USERNAME: ${POSTGRES_USER:-urbancart}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET (openssl rand -base64 48)}
+      FRONTEND_URLS: ${FRONTEND_URLS:-http://localhost:5173,http://localhost:4173}
+      APP_ADMIN_EMAIL: ${APP_ADMIN_EMAIL:-}
+      APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:-}
+      APP_ADMIN_NAME: ${APP_ADMIN_NAME:-UrbanCart Admin}
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-razorpay}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:?Set RAZORPAY_KEY_ID}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:?Set RAZORPAY_KEY_SECRET}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:?Set RAZORPAY_WEBHOOK_SECRET}
+      BCRYPT_STRENGTH: ${BCRYPT_STRENGTH:-12}
+      EXPOSE_RESET_TOKEN: ${EXPOSE_RESET_TOKEN:-false}
+      SEED_CATALOG: ${SEED_CATALOG:-true}
+    ports:
+      - '${BACKEND_PORT:-8080}:8080'
+
+volumes:
+  urbancart-db:
